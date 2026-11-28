@@ -43,11 +43,13 @@
             // 
             // dgvCategories
             // 
+            dgvCategories.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            dgvCategories.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvCategories.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.DisplayedCells;
             dgvCategories.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvCategories.Location = new Point(12, 270);
+            dgvCategories.Location = new Point(29, 270);
             dgvCategories.Name = "dgvCategories";
-            dgvCategories.RowHeadersWidth = 51;
-            dgvCategories.Size = new Size(776, 168);
+            dgvCategories.Size = new Size(759, 172);
             dgvCategories.TabIndex = 0;
             // 
             // txtId
@@ -129,7 +131,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(826, 480);
             Controls.Add(btnSearch);
             Controls.Add(btnDelete);
             Controls.Add(btnUpdate);
