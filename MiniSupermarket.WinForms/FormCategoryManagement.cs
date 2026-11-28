@@ -13,13 +13,27 @@ namespace MiniSupermarket.WinForms
         // Khởi tạo HttpClient tĩnh kết nối trực tiếp đến Web API (Đảm bảo số Port https://localhost:7123 khớp với API của bạn)
         private static readonly HttpClient _client = new HttpClient
         {
-            BaseAddress = new Uri("https://localhost:7123/api/")
+            BaseAddress = new Uri("https://localhost:7257/api/")
         };
 
+
+        private async void FormCategoryManagement_Shown(
+ object sender,
+ EventArgs e)
+        {
+            MessageBox.Show("Form đã mở, bắt đầu gọi API!");
+
+            await LoadDataAsync();
+        }
         public FormCategoryManagement()
         {
             InitializeComponent();
+
+            // Khi Form hiển thị, tự động tải dữ liệu từ API
+            this.Shown += FormCategoryManagement_Shown;
         }
+
+     
 
         // Sự kiện Form vừa bật lên: Tự động tải dữ liệu từ API lên bảng
         private async void FormCategoryManagement_Load(object sender, EventArgs e)
@@ -32,13 +46,34 @@ namespace MiniSupermarket.WinForms
         {
             try
             {
-                // Gửi request GET tới endpoint "categories", tự động giải tuần tự hóa chuỗi JSON thành List<CategoryDto>
-                var categories = await _client.GetFromJsonAsync<List<CategoryDto>>("categories");
-                dgvCategories.DataSource = categories; // Gán nguồn dữ liệu cho bảng hiển thị
+                // Gọi API lấy danh sách danh mục
+                var categories = await _client
+                    .GetFromJsonAsync<List<CategoryDto>>("categories");
+
+                // Kiểm tra kết quả API
+                if (categories == null)
+                {
+                    MessageBox.Show("API không trả về dữ liệu!");
+                    return;
+                }
+
+                // Đổ dữ liệu lên DataGridView
+                dgvCategories.DataSource = null;
+                dgvCategories.AutoGenerateColumns = true;
+                dgvCategories.DataSource = categories;
+
+                MessageBox.Show(
+                    $"Đã nhận được {categories.Count} danh mục từ API!"
+                );
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    "Lỗi khi tải dữ liệu: " + ex.ToString(),
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
             }
         }
 
