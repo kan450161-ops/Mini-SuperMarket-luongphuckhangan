@@ -175,6 +175,11 @@ namespace MiniSupermarket.WinForms
         {
 
         }
+
+        private void FormCategoryManagement_Load_1(object sender, EventArgs e)
+        {
+
+        }
     }
 
     // Lớp DTO trung gian tại Client hứng dữ liệu JSON trả về từ Server

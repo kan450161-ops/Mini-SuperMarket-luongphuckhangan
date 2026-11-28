@@ -44,84 +44,84 @@
             // dgvCategories
             // 
             dgvCategories.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvCategories.Location = new Point(12, 12);
+            dgvCategories.Location = new Point(12, 270);
             dgvCategories.Name = "dgvCategories";
             dgvCategories.RowHeadersWidth = 51;
-            dgvCategories.Size = new Size(776, 426);
+            dgvCategories.Size = new Size(776, 168);
             dgvCategories.TabIndex = 0;
             // 
             // txtId
             // 
-            txtId.Location = new Point(39, 113);
+            txtId.Location = new Point(143, 23);
             txtId.Name = "txtId";
-            txtId.Size = new Size(125, 27);
+            txtId.Size = new Size(199, 27);
             txtId.TabIndex = 1;
             // 
             // txtCategoryName
             // 
-            txtCategoryName.Location = new Point(39, 267);
+            txtCategoryName.Location = new Point(143, 66);
             txtCategoryName.Name = "txtCategoryName";
-            txtCategoryName.Size = new Size(125, 27);
+            txtCategoryName.Size = new Size(199, 27);
             txtCategoryName.TabIndex = 2;
             txtCategoryName.TextChanged += textBox1_TextChanged;
             // 
             // txtDescription
             // 
-            txtDescription.Location = new Point(39, 191);
+            txtDescription.Location = new Point(143, 114);
             txtDescription.Name = "txtDescription";
-            txtDescription.Size = new Size(125, 27);
+            txtDescription.Size = new Size(199, 27);
             txtDescription.TabIndex = 3;
             // 
             // txtKeyword
             // 
-            txtKeyword.Location = new Point(39, 34);
+            txtKeyword.Location = new Point(519, 25);
             txtKeyword.Name = "txtKeyword";
-            txtKeyword.Size = new Size(125, 27);
+            txtKeyword.Size = new Size(169, 27);
             txtKeyword.TabIndex = 4;
             // 
             // btnLoad
             // 
-            btnLoad.Location = new Point(329, 112);
+            btnLoad.Location = new Point(29, 235);
             btnLoad.Name = "btnLoad";
             btnLoad.Size = new Size(94, 29);
             btnLoad.TabIndex = 5;
-            btnLoad.Text = "button1";
+            btnLoad.Text = "Tải lên";
             btnLoad.UseVisualStyleBackColor = true;
             // 
             // btnAdd
             // 
-            btnAdd.Location = new Point(329, 34);
+            btnAdd.Location = new Point(174, 235);
             btnAdd.Name = "btnAdd";
             btnAdd.Size = new Size(94, 29);
             btnAdd.TabIndex = 6;
-            btnAdd.Text = "button1";
+            btnAdd.Text = "Thêm";
             btnAdd.UseVisualStyleBackColor = true;
             // 
             // btnUpdate
             // 
-            btnUpdate.Location = new Point(191, 361);
+            btnUpdate.Location = new Point(313, 235);
             btnUpdate.Name = "btnUpdate";
             btnUpdate.Size = new Size(94, 29);
             btnUpdate.TabIndex = 7;
-            btnUpdate.Text = "button1";
+            btnUpdate.Text = "Cập nhật";
             btnUpdate.UseVisualStyleBackColor = true;
             // 
             // btnDelete
             // 
-            btnDelete.Location = new Point(329, 267);
+            btnDelete.Location = new Point(456, 235);
             btnDelete.Name = "btnDelete";
             btnDelete.Size = new Size(94, 29);
             btnDelete.TabIndex = 8;
-            btnDelete.Text = "button1";
+            btnDelete.Text = "Xóa";
             btnDelete.UseVisualStyleBackColor = true;
             // 
             // btnSearch
             // 
-            btnSearch.Location = new Point(329, 190);
+            btnSearch.Location = new Point(694, 23);
             btnSearch.Name = "btnSearch";
             btnSearch.Size = new Size(94, 29);
             btnSearch.TabIndex = 9;
-            btnSearch.Text = "button1";
+            btnSearch.Text = "Tìm kiếm";
             btnSearch.UseVisualStyleBackColor = true;
             btnSearch.Click += button1_Click;
             // 
@@ -142,6 +142,7 @@
             Controls.Add(dgvCategories);
             Name = "FormCategoryManagement";
             Text = "FormCategoryManagement";
+            Load += FormCategoryManagement_Load_1;
             ((System.ComponentModel.ISupportInitialize)dgvCategories).EndInit();
             ResumeLayout(false);
             PerformLayout();
