@@ -17,9 +17,7 @@ namespace MiniSupermarket.WinForms
         };
 
 
-        private async void FormCategoryManagement_Shown(
- object sender,
- EventArgs e)
+        private async void FormCategoryManagement_Shown(object sender, EventArgs e)
         {
             MessageBox.Show("Form đã mở, bắt đầu gọi API!");
 
