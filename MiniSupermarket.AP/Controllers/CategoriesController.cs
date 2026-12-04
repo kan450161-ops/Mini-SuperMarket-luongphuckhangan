@@ -78,9 +78,13 @@ namespace MiniSupermarket.API.Controllers
             {
                 return NotFound(new { message = "Không tìm thấy nhóm hàng cần sửa!" });
             }
+            if (string.IsNullOrWhiteSpace(updateCat.CategoryName))
+            {
+                return BadRequest(new { message = "Tên không được trống!" });
+            }
             // Cập nhật giá trị mới
-            cat.CategoryName = updateCat.CategoryName;
-            cat.Description = updateCat.Description;
+            cat.CategoryName = updateCat.CategoryName.Trim();
+            cat.Description = updateCat.Description?.Trim();
 
             // Trả về mã 204 NoContent biểu thị cập nhật thành công nhưng không cần trả về dữ liệu mới
             return NoContent();

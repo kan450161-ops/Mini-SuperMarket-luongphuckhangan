@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
@@ -17,21 +18,10 @@ namespace MiniSupermarket.WinForms
         };
 
 
-        private async void FormCategoryManagement_Shown(object sender, EventArgs e)
-        {
-            MessageBox.Show("Form đã mở, bắt đầu gọi API!");
-
-            await LoadDataAsync();
-        }
         public FormCategoryManagement()
         {
             InitializeComponent();
-
-            // Khi Form hiển thị, tự động tải dữ liệu từ API
-            this.Shown += FormCategoryManagement_Shown;
         }
-
-     
 
         // Sự kiện Form vừa bật lên: Tự động tải dữ liệu từ API lên bảng
         private async void FormCategoryManagement_Load(object sender, EventArgs e)
@@ -44,34 +34,20 @@ namespace MiniSupermarket.WinForms
         {
             try
             {
-                // Gọi API lấy danh sách danh mục
-                var categories = await _client
-                    .GetFromJsonAsync<List<CategoryDto>>("categories");
-
-                // Kiểm tra kết quả API
+                var categories = await _client.GetFromJsonAsync<List<CategoryDto>>("categories");
                 if (categories == null)
                 {
-                    MessageBox.Show("API không trả về dữ liệu!");
+                    MessageBox.Show("API không trả về dữ liệu!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                // Đổ dữ liệu lên DataGridView
                 dgvCategories.DataSource = null;
                 dgvCategories.AutoGenerateColumns = true;
                 dgvCategories.DataSource = categories;
-
-                MessageBox.Show(
-                    $"Đã nhận được {categories.Count} danh mục từ API!"
-                );
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Lỗi khi tải dữ liệu: " + ex.ToString(),
-                    "Lỗi",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -96,76 +72,95 @@ namespace MiniSupermarket.WinForms
         // Nút THÊM MỚI (CREATE): Gửi dữ liệu POST lên Web API
         private async void btnAdd_Click(object sender, EventArgs e)
         {
-            var newCat = new
+            try
             {
-                CategoryName = txtCategoryName.Text,
-                Description = txtDescription.Text
-            };
-            // Gửi request POST kèm theo đối tượng dạng JSON
-            var response = await _client.PostAsJsonAsync("categories", newCat);
-            if (response.IsSuccessStatusCode)
-            {
-                MessageBox.Show("Thêm mới thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                await LoadDataAsync(); // Tải lại danh sách mới
-                ClearInputs();         // Xóa sạch ô nhập
+                var newCat = new
+                {
+                    CategoryName = txtCategoryName.Text.Trim(),
+                    Description = txtDescription.Text.Trim()
+                };
+                var response = await _client.PostAsJsonAsync("categories", newCat);
+                if (response.IsSuccessStatusCode)
+                {
+                    MessageBox.Show("Thêm mới thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    await LoadDataAsync();
+                    ClearInputs();
+                }
+                else
+                {
+                    MessageBox.Show("Thêm mới thất bại! Vui lòng kiểm tra tên nhóm hàng.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Thêm mới thất bại!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         // Nút CẬP NHẬT (UPDATE): Gửi dữ liệu PUT lên Web API theo ID
         private async void btnUpdate_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrEmpty(txtId.Text))
+            if (!int.TryParse(txtId.Text, out int id))
             {
                 MessageBox.Show("Vui lòng chọn nhóm hàng cần sửa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            int id = int.Parse(txtId.Text);
-            var updateCat = new
+
+            try
             {
-                CategoryId = id,
-                CategoryName = txtCategoryName.Text,
-                Description = txtDescription.Text
-            };
-            // Gửi request PUT kèm ID trên đường dẫn URI
-            var response = await _client.PutAsJsonAsync($"categories/{id}", updateCat);
-            if (response.IsSuccessStatusCode)
-            {
-                MessageBox.Show("Cập nhật thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                await LoadDataAsync();
-                ClearInputs();
+                var updateCat = new
+                {
+                    CategoryId = id,
+                    CategoryName = txtCategoryName.Text.Trim(),
+                    Description = txtDescription.Text.Trim()
+                };
+                var response = await _client.PutAsJsonAsync($"categories/{id}", updateCat);
+                if (response.IsSuccessStatusCode)
+                {
+                    MessageBox.Show("Cập nhật thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    await LoadDataAsync();
+                    ClearInputs();
+                }
+                else
+                {
+                    MessageBox.Show("Cập nhật thất bại!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Cập nhật thất bại!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         // Nút XÓA (DELETE): Gửi request DELETE lên Web API theo ID
         private async void btnDelete_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrEmpty(txtId.Text))
+            if (!int.TryParse(txtId.Text, out int id))
             {
                 MessageBox.Show("Vui lòng chọn nhóm hàng cần xóa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            int id = int.Parse(txtId.Text);
+
             var confirm = MessageBox.Show($"Bạn có chắc muốn xóa nhóm hàng ID = {id}?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (confirm == DialogResult.Yes)
             {
-                var response = await _client.DeleteAsync($"categories/{id}");
-                if (response.IsSuccessStatusCode)
+                try
                 {
-                    MessageBox.Show("Xóa thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    await LoadDataAsync();
-                    ClearInputs();
+                    var response = await _client.DeleteAsync($"categories/{id}");
+                    if (response.IsSuccessStatusCode)
+                    {
+                        MessageBox.Show("Xóa thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        await LoadDataAsync();
+                        ClearInputs();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Xóa thất bại!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
-                    MessageBox.Show("Xóa thất bại!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -176,13 +171,12 @@ namespace MiniSupermarket.WinForms
             string keyword = txtKeyword.Text.Trim();
             if (string.IsNullOrEmpty(keyword))
             {
-                await LoadDataAsync(); // Nếu ô tìm kiếm trống thì tải lại toàn bộ
+                await LoadDataAsync();
                 return;
             }
             try
             {
-                // Gọi API dạng: GET /api/categories/search?keyword=abc
-                var result = await _client.GetFromJsonAsync<List<CategoryDto>>($"categories/search?keyword={keyword}");
+                var result = await _client.GetFromJsonAsync<List<CategoryDto>>($"categories/search?keyword={Uri.EscapeDataString(keyword)}");
                 dgvCategories.DataSource = result;
             }
             catch (Exception)
@@ -199,19 +193,19 @@ namespace MiniSupermarket.WinForms
             txtDescription.Text = "";
         }
 
-        private void textBox1_TextChanged(object sender, EventArgs e)
+        // Chuyển sang màn hình Quản lý Khách hàng
+        private void btnSwitchCustomer_Click(object sender, EventArgs e)
         {
+            var customerForm = Application.OpenForms.OfType<FormCustomerManagement>().FirstOrDefault();
+            if (customerForm == null)
+            {
+                customerForm = new FormCustomerManagement();
+                customerForm.FormClosed += (s, args) => Application.Exit();
+            }
 
-        }
-
-        private void button1_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void FormCategoryManagement_Load_1(object sender, EventArgs e)
-        {
-
+            customerForm.Show();
+            customerForm.BringToFront();
+            this.Hide();
         }
     }
 

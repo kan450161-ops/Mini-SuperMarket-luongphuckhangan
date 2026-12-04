@@ -22,6 +22,7 @@ namespace MiniSupermarket.WinForms
         // Tự động tải danh sách khách hàng khi mở Form
         private async void FormCustomerManagement_Load(object sender, EventArgs e)
         {
+            ClearInputs();
             await LoadCustomersAsync();
         }
 
@@ -64,88 +65,107 @@ namespace MiniSupermarket.WinForms
         // Nút THÊM MỚI (CREATE)
         private async void btnAdd_Click(object sender, EventArgs e)
         {
-            int.TryParse(txtRewardPoints.Text, out int points);
-
-            var newCustomer = new
+            try
             {
-                CustomerName = txtCustomerName.Text.Trim(),
-                PhoneNumber = txtPhoneNumber.Text.Trim(),
-                Address = txtAddress.Text.Trim(),
-                RewardPoints = points,
-                MembershipRank = string.IsNullOrWhiteSpace(cboMembershipRank.Text) ? "Chuẩn" : cboMembershipRank.Text
-            };
+                int.TryParse(txtRewardPoints.Text, out int points);
 
-            var response = await _client.PostAsJsonAsync("customers", newCustomer);
-            if (response.IsSuccessStatusCode)
-            {
-                MessageBox.Show("Thêm khách hàng mới thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                await LoadCustomersAsync();
-                ClearInputs();
+                var newCustomer = new
+                {
+                    CustomerName = txtCustomerName.Text.Trim(),
+                    PhoneNumber = txtPhoneNumber.Text.Trim(),
+                    Address = txtAddress.Text.Trim(),
+                    RewardPoints = points,
+                    MembershipRank = string.IsNullOrWhiteSpace(cboMembershipRank.Text) ? "Chuẩn" : cboMembershipRank.Text
+                };
+
+                var response = await _client.PostAsJsonAsync("customers", newCustomer);
+                if (response.IsSuccessStatusCode)
+                {
+                    MessageBox.Show("Thêm khách hàng mới thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    await LoadCustomersAsync();
+                    ClearInputs();
+                }
+                else
+                {
+                    MessageBox.Show("Thêm mới thất bại! Kiểm tra lại thông tin hoặc số điện thoại bị trùng.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Thêm mới thất bại! Kiểm tra lại thông tin hoặc số điện thoại bị trùng.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         // Nút CẬP NHẬT (UPDATE)
         private async void btnUpdate_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrEmpty(txtCustomerId.Text))
+            if (!int.TryParse(txtCustomerId.Text, out int id))
             {
                 MessageBox.Show("Vui lòng chọn khách hàng cần sửa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int id = int.Parse(txtCustomerId.Text);
-            int.TryParse(txtRewardPoints.Text, out int points);
-
-            var updateCustomer = new
+            try
             {
-                CustomerId = id,
-                CustomerName = txtCustomerName.Text.Trim(),
-                PhoneNumber = txtPhoneNumber.Text.Trim(),
-                Address = txtAddress.Text.Trim(),
-                RewardPoints = points,
-                MembershipRank = string.IsNullOrWhiteSpace(cboMembershipRank.Text) ? "Chuẩn" : cboMembershipRank.Text
-            };
+                int.TryParse(txtRewardPoints.Text, out int points);
 
-            var response = await _client.PutAsJsonAsync($"customers/{id}", updateCustomer);
-            if (response.IsSuccessStatusCode)
-            {
-                MessageBox.Show("Cập nhật khách hàng thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                await LoadCustomersAsync();
-                ClearInputs();
+                var updateCustomer = new
+                {
+                    CustomerId = id,
+                    CustomerName = txtCustomerName.Text.Trim(),
+                    PhoneNumber = txtPhoneNumber.Text.Trim(),
+                    Address = txtAddress.Text.Trim(),
+                    RewardPoints = points,
+                    MembershipRank = string.IsNullOrWhiteSpace(cboMembershipRank.Text) ? "Chuẩn" : cboMembershipRank.Text
+                };
+
+                var response = await _client.PutAsJsonAsync($"customers/{id}", updateCustomer);
+                if (response.IsSuccessStatusCode)
+                {
+                    MessageBox.Show("Cập nhật khách hàng thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    await LoadCustomersAsync();
+                    ClearInputs();
+                }
+                else
+                {
+                    MessageBox.Show("Cập nhật thất bại! Kiểm tra lại thông tin hoặc số điện thoại bị trùng.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Cập nhật thất bại!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         // Nút XÓA (DELETE)
         private async void btnDelete_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrEmpty(txtCustomerId.Text))
+            if (!int.TryParse(txtCustomerId.Text, out int id))
             {
                 MessageBox.Show("Vui lòng chọn khách hàng cần xóa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int id = int.Parse(txtCustomerId.Text);
             var confirm = MessageBox.Show($"Bạn có chắc muốn xóa khách hàng ID = {id}?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (confirm == DialogResult.Yes)
             {
-                var response = await _client.DeleteAsync($"customers/{id}");
-                if (response.IsSuccessStatusCode)
+                try
                 {
-                    MessageBox.Show("Xóa khách hàng thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    await LoadCustomersAsync();
-                    ClearInputs();
+                    var response = await _client.DeleteAsync($"customers/{id}");
+                    if (response.IsSuccessStatusCode)
+                    {
+                        MessageBox.Show("Xóa khách hàng thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        await LoadCustomersAsync();
+                        ClearInputs();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Xóa thất bại!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
-                    MessageBox.Show("Xóa thất bại!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -179,47 +199,25 @@ namespace MiniSupermarket.WinForms
             txtPhoneNumber.Text = "";
             txtAddress.Text = "";
             txtRewardPoints.Text = "0";
-            cboMembershipRank.SelectedIndex = 0;
+            if (cboMembershipRank.Items.Count > 0)
+            {
+                cboMembershipRank.SelectedIndex = 0;
+            }
         }
 
-        private void FormCustomerManagement_Load_1(object sender, EventArgs e)
+        // Chuyển sang màn hình Quản lý Nhóm hàng
+        private void btnSwitchCategory_Click(object sender, EventArgs e)
         {
+            var categoryForm = Application.OpenForms.OfType<FormCategoryManagement>().FirstOrDefault();
+            if (categoryForm == null)
+            {
+                categoryForm = new FormCategoryManagement();
+                categoryForm.FormClosed += (s, args) => Application.Exit();
+            }
 
-        }
-
-        private void textBox1_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void textBox3_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void textBox2_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void textBox4_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void textBox5_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-
-        }
-
-        private void txtKeyword_TextChanged(object sender, EventArgs e)
-        {
-
+            categoryForm.Show();
+            categoryForm.BringToFront();
+            this.Hide();
         }
     }
 
