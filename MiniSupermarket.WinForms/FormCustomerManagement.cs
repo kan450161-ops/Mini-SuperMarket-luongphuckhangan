@@ -26,7 +26,6 @@ namespace MiniSupermarket.WinForms
             await LoadCustomersAsync();
         }
 
-
         // Hàm dùng chung: Gọi API GET lấy danh sách khách hàng đổ lên DataGridView
         private async Task LoadCustomersAsync()
         {

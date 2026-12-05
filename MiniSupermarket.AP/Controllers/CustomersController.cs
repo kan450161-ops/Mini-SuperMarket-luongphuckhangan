@@ -264,7 +264,6 @@ namespace MiniSupermarket.API.Controllers
         // 6. DELETE - XÓA KHÁCH HÀNG
         // DELETE: api/customers/{id}
         // ==========================================
-
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
@@ -281,7 +280,6 @@ namespace MiniSupermarket.API.Controllers
             }
 
             _customers.Remove(customer);
-
             return NoContent();
         }
     }
