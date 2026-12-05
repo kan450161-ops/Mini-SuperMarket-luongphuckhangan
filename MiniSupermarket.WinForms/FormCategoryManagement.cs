@@ -173,8 +173,22 @@ namespace MiniSupermarket.WinForms
         }
 
         // Nút XÓA (DELETE): Gửi request DELETE lên Web API theo ID
+        // Nút XÓA (DELETE): Chỉ Admin mới được quyền xóa nhóm hàng
         private async void btnDelete_Click(object sender, EventArgs e)
         {
+            // Kiểm tra quyền trước khi thực hiện xóa
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                MessageBox.Show(
+                    "Bạn không có quyền xóa nhóm hàng! Chỉ Admin mới được thực hiện chức năng này.",
+                    "Từ chối truy cập",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+                return;
+            }
+
+            // Kiểm tra ID nhóm hàng
             if (!int.TryParse(txtId.Text, out int id))
             {
                 MessageBox.Show("Vui lòng chọn nhóm hàng cần xóa!", "Cảnh báo",
@@ -182,11 +196,13 @@ namespace MiniSupermarket.WinForms
                 return;
             }
 
+            // Xác nhận trước khi xóa
             var confirm = MessageBox.Show(
                 $"Bạn có chắc muốn xóa nhóm hàng ID = {id}?",
                 "Xác nhận",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
+                MessageBoxIcon.Question
+            );
 
             if (confirm == DialogResult.Yes)
             {
@@ -195,6 +211,7 @@ namespace MiniSupermarket.WinForms
                     // Sử dụng HttpClient đã gắn Bearer Token
                     using var client = GetAuthenticatedClient();
 
+                    // Gửi request DELETE lên Web API
                     var response = await client.DeleteAsync($"categories/{id}");
 
                     if (response.IsSuccessStatusCode)
@@ -202,19 +219,33 @@ namespace MiniSupermarket.WinForms
                         MessageBox.Show("Xóa thành công!", "Thông báo",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
 
+                        // Tải lại danh sách sau khi xóa
                         await LoadDataAsync();
+
+                        // Xóa dữ liệu trên các ô nhập liệu
                         ClearInputs();
                     }
                     else
                     {
-                        MessageBox.Show("Xóa thất bại!", "Lỗi",
-                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        // Đọc nội dung lỗi từ API
+                        string error = await response.Content.ReadAsStringAsync();
+
+                        MessageBox.Show(
+                            $"Xóa thất bại!\nMã lỗi: {(int)response.StatusCode}\n{error}",
+                            "Lỗi",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning
+                        );
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Lỗi quyền truy cập hoặc mất kết nối: " + ex.Message,
-                        "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(
+                        "Lỗi quyền truy cập hoặc mất kết nối: " + ex.Message,
+                        "Lỗi",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error
+                    );
                 }
             }
         }

@@ -5,6 +5,7 @@
 > **Bài thực hành:** Buổi 1 – Xây dựng RESTful Web API (In-Memory) & Kết nối WinForms Client (CRUD)
 
 
+
 ---
 
 
@@ -56,6 +57,64 @@ MiniSupermarket.API  Start
 MiniSupermarket.WinForms  Start
 Nhấn Apply  OK, sau đó nhấn F5 để khởi chạy đồng thời Web API (Swagger UI) và giao diện WinForms.
 Lưu ý: Đảm bảo số cổng (Port) trong BaseAddress (ví dụ: https://localhost:7257/api/) tại FormCategoryManagement.cs và FormCustomerManagement.cs trùng khớp với cổng HTTPS đang chạy của MiniSupermarket.API.
+
+
+
+
+||||||||||||||||||||||||||||||||||||||||||||||||||
+
+---
+
+## 🔐 Buổi 2: Bảo mật JWT, Phân quyền & Validation
+
+### 1. Backend (`MiniSupermarket.API`)
+- **Xác thực JWT (`AuthController`):** Cung cấp endpoint `POST /api/auth/login` cấp phát JWT Token (HS256) với 2 tài khoản mẫu:
+  - `admin` / `123456` (Quyền `Admin`)
+  - `cashier` / `123456` (Quyền `Cashier`)
+- **Bảo vệ & Phân quyền API (`[Authorize]`):**
+  - `CategoriesController`: Yêu cầu đăng nhập, phân quyền riêng `admin-dashboard` (`Admin`) và `staff-pos` (`Admin, Cashier`).
+  - `CustomersController`: Cho phép `Admin, Cashier` xem/thêm/sửa/tìm kiếm; chỉ `Admin` được phép xóa (`DELETE`).
+- **Validation (Data Annotations):** Ràng buộc dữ liệu đầu vào cho `Customer` (`[Required]`, `[StringLength]`, `[RegularExpression]`, `[Range]`).
+
+### 2. WinForms Client (`MiniSupermarket.WinForms`)
+- **`FormLogin`:** Màn hình đăng nhập hệ thống, gọi API `/api/auth/login` để lấy JWT Token.
+- **`SessionManager`:** Lưu trữ `JwtToken` và `CurrentRole` dùng chung cho toàn ứng dụng.
+- **Đính kèm Bearer Token & Phân quyền giao diện:** Cập nhật `FormCategoryManagement` và `FormCustomerManagement` gửi kèm `Authorization: Bearer <token>` khi gọi API; tự động khóa nút Xóa trên `FormCustomerManagement` khi đăng nhập bằng quyền `Cashier`.
+
+
+
+
+
+
+
+
+## 📂 3. Cấu trúc Solution & Các phân hệ đã hoàn thành
+```text
+Mini-SuperMarket-hotensinhvien/
+│
+├── MiniSupermarket.API/                # Dự án Backend Web API
+│   ├── Models/
+│   │   ├── Category.cs                 # Thực thể Nhóm hàng hóa
+│   │   └── Customer.cs                 # Thực thể Khách hàng thân thiết
+│   ├── Controllers/
+│   │   ├── CategoriesController.cs     # API CRUD & Tìm kiếm Nhóm hàng
+│   │   └── CustomersController.cs      # API CRUD, Tìm kiếm & Kiểm tra trùng SĐT
+│   └── Program.cs                      # Cấu hình dịch vụ & Swagger UI
+│
+├── MiniSupermarket.WinForms/           # Dự án Frontend Windows Forms
+│   ├── FormCategoryManagement.cs       # Giao diện Quản lý Nhóm hàng (CRUD & Search)
+│   └── FormCustomerManagement.cs
+|   └── FormLogin.cs        # Giao diện Quản lý Khách hàng (CRUD & Search)
+│
+└── README.md                           # Tài liệu mô tả dự án
+
+
+
+
+
+
+
+
 👨‍💻 5. Tác giả
 Họ tên sinh viên: [Lương Phúc Khang An]
 Mã sinh viên: [2124110257]
