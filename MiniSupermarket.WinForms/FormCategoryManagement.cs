@@ -259,19 +259,10 @@ namespace MiniSupermarket.WinForms
         // Chuyển sang màn hình Quản lý Khách hàng
         private void btnSwitchCustomer_Click(object sender, EventArgs e)
         {
-            var customerForm = Application.OpenForms
-                .OfType<FormCustomerManagement>()
-                .FirstOrDefault();
-
-            if (customerForm == null)
-            {
-                customerForm = new FormCustomerManagement();
-                customerForm.FormClosed += (s, args) => Application.Exit();
-            }
-
-            customerForm.Show();
-            customerForm.BringToFront();
+           FormCustomerManagement frmcustomer = new FormCustomerManagement();
             this.Hide();
+            frmcustomer.ShowDialog();
+            this.Show();
         }
     }
 

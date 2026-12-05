@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
 using System;
@@ -7,14 +8,24 @@ using System.Linq;
 
 namespace MiniSupermarket.API.Controllers
 {
+    // ==========================================
+    // CONTROLLER QUẢN LÝ KHÁCH HÀNG THÂN THIẾT
+    // ==========================================
+
     [Route("api/[controller]")]
     [ApiController]
+
+    // Yêu cầu đăng nhập bằng quyền Admin hoặc Cashier
+    // Áp dụng cho các chức năng GET, POST, PUT, DELETE
+    [Authorize(Roles = "Admin,Cashier")]
+
     public class CustomersController : ControllerBase
     {
         // ==========================================
         // DỮ LIỆU MẪU IN-MEMORY
         // ==========================================
 
+        // Danh sách khách hàng lưu tạm trong bộ nhớ
         private static readonly List<Customer> _customers = new()
         {
             new Customer
@@ -73,6 +84,7 @@ namespace MiniSupermarket.API.Controllers
         [HttpGet]
         public IActionResult GetAll()
         {
+            // Trả về toàn bộ danh sách khách hàng
             return Ok(_customers);
         }
 
@@ -85,10 +97,12 @@ namespace MiniSupermarket.API.Controllers
         [HttpGet("{id}")]
         public IActionResult GetById(int id)
         {
+            // Tìm khách hàng theo ID
             var customer = _customers.FirstOrDefault(
                 c => c.CustomerId == id
             );
 
+            // Kiểm tra khách hàng có tồn tại không
             if (customer == null)
             {
                 return NotFound(new
@@ -97,6 +111,7 @@ namespace MiniSupermarket.API.Controllers
                 });
             }
 
+            // Trả về thông tin khách hàng
             return Ok(customer);
         }
 
@@ -109,6 +124,7 @@ namespace MiniSupermarket.API.Controllers
         [HttpGet("search")]
         public IActionResult Search([FromQuery] string keyword)
         {
+            // Kiểm tra từ khóa tìm kiếm
             if (string.IsNullOrWhiteSpace(keyword))
             {
                 return BadRequest(new
@@ -117,24 +133,25 @@ namespace MiniSupermarket.API.Controllers
                 });
             }
 
+            // Chuẩn hóa từ khóa tìm kiếm
             keyword = keyword.Trim();
 
+            // Tìm kiếm theo tên hoặc số điện thoại
             var result = _customers
                 .Where(c =>
-                    (!string.IsNullOrEmpty(c.CustomerName) &&
-                     c.CustomerName.Contains(
-                         keyword,
-                         StringComparison.OrdinalIgnoreCase
-                     ))
+                    c.CustomerName.Contains(
+                        keyword,
+                        StringComparison.OrdinalIgnoreCase
+                    )
                     ||
-                    (!string.IsNullOrEmpty(c.PhoneNumber) &&
-                     c.PhoneNumber.Contains(
-                         keyword,
-                         StringComparison.OrdinalIgnoreCase
-                     ))
+                    c.PhoneNumber.Contains(
+                        keyword,
+                        StringComparison.OrdinalIgnoreCase
+                    )
                 )
                 .ToList();
 
+            // Trả về kết quả tìm kiếm
             return Ok(result);
         }
 
@@ -147,23 +164,10 @@ namespace MiniSupermarket.API.Controllers
         [HttpPost]
         public IActionResult Create([FromBody] Customer newCustomer)
         {
-            if (newCustomer == null)
-            {
-                return BadRequest(new
-                {
-                    message = "Dữ liệu khách hàng không hợp lệ!"
-                });
-            }
+            // Data Annotations tự động kiểm tra dữ liệu
+            // nhờ thuộc tính [ApiController]
 
-            if (string.IsNullOrWhiteSpace(newCustomer.CustomerName) ||
-                string.IsNullOrWhiteSpace(newCustomer.PhoneNumber))
-            {
-                return BadRequest(new
-                {
-                    message = "Tên khách hàng và số điện thoại không được để trống!"
-                });
-            }
-
+            // Chuẩn hóa dữ liệu đầu vào
             newCustomer.CustomerName = newCustomer.CustomerName.Trim();
             newCustomer.PhoneNumber = newCustomer.PhoneNumber.Trim();
 
@@ -185,8 +189,10 @@ namespace MiniSupermarket.API.Controllers
                 ? _customers.Max(c => c.CustomerId) + 1
                 : 1;
 
+            // Thêm khách hàng vào danh sách
             _customers.Add(newCustomer);
 
+            // Trả về HTTP 201 Created
             return CreatedAtAction(
                 nameof(GetById),
                 new { id = newCustomer.CustomerId },
@@ -203,18 +209,12 @@ namespace MiniSupermarket.API.Controllers
         [HttpPut("{id}")]
         public IActionResult Update(int id, [FromBody] Customer updateCustomer)
         {
-            if (updateCustomer == null)
-            {
-                return BadRequest(new
-                {
-                    message = "Dữ liệu cập nhật không hợp lệ!"
-                });
-            }
-
+            // Tìm khách hàng theo ID
             var customer = _customers.FirstOrDefault(
                 c => c.CustomerId == id
             );
 
+            // Kiểm tra khách hàng có tồn tại không
             if (customer == null)
             {
                 return NotFound(new
@@ -223,15 +223,7 @@ namespace MiniSupermarket.API.Controllers
                 });
             }
 
-            if (string.IsNullOrWhiteSpace(updateCustomer.CustomerName) ||
-                string.IsNullOrWhiteSpace(updateCustomer.PhoneNumber))
-            {
-                return BadRequest(new
-                {
-                    message = "Tên khách hàng và số điện thoại không được để trống!"
-                });
-            }
-
+            // Chuẩn hóa dữ liệu đầu vào
             updateCustomer.CustomerName = updateCustomer.CustomerName.Trim();
             updateCustomer.PhoneNumber = updateCustomer.PhoneNumber.Trim();
 
@@ -249,13 +241,14 @@ namespace MiniSupermarket.API.Controllers
                 });
             }
 
-            // Cập nhật thông tin
+            // Cập nhật thông tin khách hàng
             customer.CustomerName = updateCustomer.CustomerName;
             customer.PhoneNumber = updateCustomer.PhoneNumber;
             customer.Address = updateCustomer.Address;
             customer.RewardPoints = updateCustomer.RewardPoints;
             customer.MembershipRank = updateCustomer.MembershipRank;
 
+            // Trả về HTTP 204 No Content
             return NoContent();
         }
 
@@ -264,13 +257,18 @@ namespace MiniSupermarket.API.Controllers
         // 6. DELETE - XÓA KHÁCH HÀNG
         // DELETE: api/customers/{id}
         // ==========================================
+
+        // Chỉ tài khoản có Role = Admin mới được phép xóa
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public IActionResult Delete(int id)
         {
+            // Tìm khách hàng theo ID
             var customer = _customers.FirstOrDefault(
                 c => c.CustomerId == id
             );
 
+            // Kiểm tra khách hàng có tồn tại không
             if (customer == null)
             {
                 return NotFound(new
@@ -279,7 +277,10 @@ namespace MiniSupermarket.API.Controllers
                 });
             }
 
+            // Xóa khách hàng khỏi danh sách
             _customers.Remove(customer);
+
+            // Trả về HTTP 204 No Content
             return NoContent();
         }
     }
