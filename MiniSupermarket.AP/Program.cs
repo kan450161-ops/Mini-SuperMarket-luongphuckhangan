@@ -2,6 +2,10 @@
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using Microsoft.EntityFrameworkCore;
+using MiniSupermarket.API.Data;
+
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -51,6 +55,14 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+// Lấy chuỗi kết nối từ appsettings.json
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+// Đăng ký DbContext sử dụng SQL Server qua cơ chế Dependency Injection (DI)
+builder.Services.AddDbContext<SupermarketDbContext>(options =>
+    options.UseSqlServer(connectionString));
+
+
 var app = builder.Build();
 
 // Cấu hình sử dụng Swagger ở môi trường phát triển
@@ -63,7 +75,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 // Bắt buộc gọi UseAuthentication() TRƯỚC UseAuthorization()
-app.UseHttpsRedirection();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

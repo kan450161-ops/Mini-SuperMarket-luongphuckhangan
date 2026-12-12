@@ -1,8 +1,8 @@
 # 🛒 HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
 
 
-> **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)  
-> **Bài thực hành:** Buổi 1 – Xây dựng RESTful Web API (In-Memory) & Kết nối WinForms Client (CRUD)
+> **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)
+> **Bài thực hành:** Buổi 3 – Tích hợp SQL Server, EF Core Code-First & Quản lý Khách hàng
 
 
 
@@ -20,7 +20,8 @@ Dự án được tổ chức theo mô hình phân tầng chuẩn mực gồm 2 
 
 ## 🛠️ 2. Công nghệ & Công cụ Sử dụng
 * **Ngôn ngữ lập trình:** C# (.NET 8.0)
-* **Backend:** ASP.NET Core Web API, Controllers, In-Memory Data, LINQ
+* **Backend:** ASP.NET Core Web API, Controllers, Entity Framework Core, SQL Server, LINQ
+* **CSDL:** SQL Server với EF Core Code-First và Migrations
 * **Frontend:** Windows Forms App (.NET 8.0), `System.Net.Http.Json`
 * **Kiểm thử API:** Swagger UI (`Swashbuckle.AspNetCore`)
 * **Môi trường phát triển:** Visual Studio 2022 / 2026
@@ -37,6 +38,9 @@ Mini-SuperMarket-hotensinhvien/
 │   ├── Models/
 │   │   ├── Category.cs                 # Thực thể Nhóm hàng hóa
 │   │   └── Customer.cs                 # Thực thể Khách hàng thân thiết
+│   ├── Data/
+│   │   └── SupermarketDbContext.cs     # DbContext và dữ liệu mồi
+│   ├── Migrations/                     # Lịch sử thay đổi CSDL
 │   ├── Controllers/
 │   │   ├── CategoriesController.cs     # API CRUD & Tìm kiếm Nhóm hàng
 │   │   └── CustomersController.cs      # API CRUD, Tìm kiếm & Kiểm tra trùng SĐT
@@ -47,6 +51,8 @@ Mini-SuperMarket-hotensinhvien/
 │   └── FormCustomerManagement.cs       # Giao diện Quản lý Khách hàng (CRUD & Search)
 │
 └── README.md                           # Tài liệu mô tả dự án
+```
+
 🚀 4. Hướng dẫn Chạy và Kiểm thử Dự án
 Cách chạy đồng thời cả 2 Project trên Visual Studio
 Mở tệp .sln bằng Visual Studio.
@@ -68,9 +74,11 @@ Lưu ý: Đảm bảo số cổng (Port) trong BaseAddress (ví dụ: https://lo
 ## 🔐 Buổi 2: Bảo mật JWT, Phân quyền & Validation
 
 ### 1. Backend (`MiniSupermarket.API`)
-- **Xác thực JWT (`AuthController`):** Cung cấp endpoint `POST /api/auth/login` cấp phát JWT Token (HS256) với 2 tài khoản mẫu:
-  - `admin` / `123456` (Quyền `Admin`)
-  - `cashier` / `123456` (Quyền `Cashier`)
+- **Xác thực JWT (`AuthController`):** Cung cấp endpoint `POST /api/auth/login`, truy vấn tài khoản từ bảng `Users` và cấp JWT Token:
+  - `admin` / `admin@123` (Quyền `Admin`)
+  - `manager01` / `manager@123` (Quyền `Admin`)
+  - `cashier01` / `cashier@123` (Quyền `Cashier`)
+  - `warehouse01` / `wh@123` (Quyền `Warehouse`)
 - **Bảo vệ & Phân quyền API (`[Authorize]`):**
   - `CategoriesController`: Yêu cầu đăng nhập, phân quyền riêng `admin-dashboard` (`Admin`) và `staff-pos` (`Admin, Cashier`).
   - `CustomersController`: Cho phép `Admin, Cashier` xem/thêm/sửa/tìm kiếm; chỉ `Admin` được phép xóa (`DELETE`).
@@ -107,6 +115,54 @@ Mini-SuperMarket-hotensinhvien/
 |   └── FormLogin.cs        # Giao diện Quản lý Khách hàng (CRUD & Search)
 │
 └── README.md                           # Tài liệu mô tả dự án
+
+
+
+
+## 🗄️ Buổi 3: SQL Server, EF Core Code-First & Quản lý Khách hàng
+
+### 1. Kết nối CSDL
+- `SupermarketDbContext` được đăng ký bằng Dependency Injection và sử dụng `UseSqlServer`.
+- Chuỗi kết nối `DefaultConnection` được cấu hình trong `appsettings.json`.
+- `CategoriesController` và `CustomersController` truy vấn SQL Server bằng EF Core async/await.
+
+### 2. Migration và dữ liệu mồi
+- `InitialCreateDatabase` tạo bảng `Categories` và `Products`.
+- `AddCustomersTable` tạo bảng `Customers` với khóa chính Identity và nạp 3 khách hàng mẫu.
+- `CompleteSixTableSchema` hoàn thiện mô hình 6 bảng:
+  - `Users`: tài khoản nhân viên, mật khẩu mã hóa và phân quyền.
+  - `Categories`: nhóm hàng và mô tả.
+  - `Products`: mã vạch, giá nhập, giá bán, tồn kho, đơn vị và nhóm hàng.
+  - `Customers`: thông tin thành viên, SĐT duy nhất và điểm tích lũy.
+  - `Orders`: hóa đơn, nhân viên thu ngân, khách hàng và tổng thanh toán.
+  - `OrderDetails`: chi tiết sản phẩm, số lượng, đơn giá và thành tiền.
+- Cập nhật CSDL bằng lệnh:
+  ```powershell
+  dotnet-ef database update --project MiniSupermarket.AP/MiniSupermarket.API.csproj
+  ```
+
+- `FullSeedData` nạp dữ liệu mồi đầy đủ:
+  - `Users`: 15 tài khoản thuộc 3 vai trò.
+  - `Categories`: 15 nhóm hàng.
+  - `Products`: 20 mặt hàng.
+  - `Customers`: 15 khách hàng.
+  - `Orders`: 15 hóa đơn.
+  - `OrderDetails`: 18 dòng chi tiết.
+- `ProductsController` cung cấp thêm `GET /api/products/with-category` để trả về sản phẩm kèm tên nhóm hàng.
+- `Product.IsLowStock` cảnh báo tồn kho khi `StockQuantity <= 20`.
+
+### 3. Phân hệ khách hàng
+- API `GET`, `POST`, `PUT`, `DELETE` và `GET /api/customers/search` dùng EF Core.
+- Tìm kiếm theo tên hoặc số điện thoại; kiểm tra trùng số điện thoại khi thêm/sửa.
+- WinForms `FormCustomerManagement` gọi API và đồng bộ dữ liệu trực tiếp với SQL Server.
+- `ProductsController` cung cấp CRUD, tìm kiếm và phân quyền theo vai trò.
+- `OrdersController` tạo hóa đơn bằng ADO.NET transaction, đồng thời trừ tồn kho và ghi chi tiết đơn.
+
+### 4. Ràng buộc dữ liệu
+- `CategoryName`, `Barcode`, `PhoneNumber`, `Username` và `OrderCode` là duy nhất.
+- `Products` có CHECK cho giá nhập, giá bán và tồn kho không âm.
+- `OrderDetails.Quantity` phải lớn hơn 0.
+- `Orders.CustomerId` tham chiếu `Customers`; `OrderDetails` tham chiếu `Orders` và `Products`.
 
 
 
