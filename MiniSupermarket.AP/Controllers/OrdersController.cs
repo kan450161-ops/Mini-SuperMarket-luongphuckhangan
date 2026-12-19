@@ -38,6 +38,38 @@ namespace MiniSupermarket.API.Controllers
             return Ok(orders);
         }
 
+        [HttpGet("with-details")]
+        public async Task<IActionResult> GetWithDetails()
+        {
+            var orders = await _context.Orders
+                .AsNoTracking()
+                .OrderByDescending(o => o.CreatedDate)
+                .Select(o => new
+                {
+                    o.OrderId,
+                    o.OrderCode,
+                    o.CreatedDate,
+                    o.CashierUsername,
+                    o.CustomerId,
+                    CustomerName = o.Customer != null ? o.Customer.CustomerName : "Khách vãng lai",
+                    o.TotalItems,
+                    o.FinalAmount,
+                    o.RewardPoints,
+                    Details = o.OrderDetails.Select(d => new
+                    {
+                        d.OrderDetailId,
+                        d.ProductId,
+                        ProductName = d.Product != null ? d.Product.ProductName : $"SP #{d.ProductId}",
+                        d.Quantity,
+                        d.UnitPrice,
+                        d.LineTotal
+                    }).ToList()
+                })
+                .ToListAsync();
+
+            return Ok(orders);
+        }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {

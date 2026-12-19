@@ -121,7 +121,7 @@ namespace MiniSupermarket.WinForms
             MaximizeBox = false;
             Name = "FormLogin";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Đăng nhập hệ thống";
+            Text = "Đăng nhập hệ thống - GreenMart";
 
             ResumeLayout(false);
             PerformLayout();

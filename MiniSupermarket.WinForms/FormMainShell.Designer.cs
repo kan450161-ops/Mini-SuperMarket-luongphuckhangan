@@ -21,6 +21,7 @@ namespace MiniSupermarket.WinForms
             btnCategory = new Button();
             btnProduct = new Button();
             btnCustomer = new Button();
+            btnOrders = new Button();
             btnReports = new Button();
             btnUserManage = new Button();
             panelUserFooter = new Panel();
@@ -42,6 +43,7 @@ namespace MiniSupermarket.WinForms
             panelSidebar.Controls.Add(btnCategory);
             panelSidebar.Controls.Add(btnProduct);
             panelSidebar.Controls.Add(btnCustomer);
+            panelSidebar.Controls.Add(btnOrders);
             panelSidebar.Controls.Add(btnReports);
             panelSidebar.Controls.Add(btnUserManage);
             panelSidebar.Controls.Add(panelUserFooter);
@@ -58,7 +60,7 @@ namespace MiniSupermarket.WinForms
             lblLogo.Name = "lblLogo";
             lblLogo.Size = new Size(230, 60);
             lblLogo.TabIndex = 0;
-            lblLogo.Text = "🛒 MiniMart POS";
+            lblLogo.Text = "🛒 GreenMart POS";
             lblLogo.TextAlign = ContentAlignment.MiddleCenter;
 
             // btnPOS
@@ -77,12 +79,16 @@ namespace MiniSupermarket.WinForms
             ConfigureSidebarButton(btnCustomer, "btnCustomer", "  👥 Quản lý Khách hàng", 220, 4);
             btnCustomer.Click += btnCustomer_Click;
 
+            // btnOrders
+            ConfigureSidebarButton(btnOrders, "btnOrders", "  🧾 Quản lý Đơn hàng", 270, 5);
+            btnOrders.Click += btnOrders_Click;
+
             // btnReports
-            ConfigureSidebarButton(btnReports, "btnReports", "  📊 Báo cáo Doanh thu", 270, 5);
+            ConfigureSidebarButton(btnReports, "btnReports", "  📊 Báo cáo Doanh thu", 320, 6);
             btnReports.Click += btnReports_Click;
 
             // btnUserManage
-            ConfigureSidebarButton(btnUserManage, "btnUserManage", "  🛡 Quản trị Tài khoản", 320, 6);
+            ConfigureSidebarButton(btnUserManage, "btnUserManage", "  🛡 Quản trị Tài khoản", 370, 7);
             btnUserManage.Click += btnUserManage_Click;
 
             // panelUserFooter
@@ -156,7 +162,7 @@ namespace MiniSupermarket.WinForms
             Controls.Add(panelSidebar);
             Name = "FormMainShell";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Hệ thống Quản lý Bán lẻ & Tồn kho Siêu thị Mini";
+            Text = "Hệ thống Quản lý Bán lẻ & Tồn kho - Siêu thị Mini xanh GreenMart";
             Load += FormMainShell_Load;
 
             panelSidebar.ResumeLayout(false);
@@ -189,6 +195,7 @@ namespace MiniSupermarket.WinForms
         private Button btnCategory = null!;
         private Button btnProduct = null!;
         private Button btnCustomer = null!;
+        private Button btnOrders = null!;
         private Button btnReports = null!;
         private Button btnUserManage = null!;
         private Panel panelUserFooter = null!;

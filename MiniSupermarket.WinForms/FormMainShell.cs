@@ -72,6 +72,7 @@ namespace MiniSupermarket.WinForms
                     btnCategory.Visible = true;
                     btnProduct.Visible = true;
                     btnCustomer.Visible = true;
+                    btnOrders.Visible = true;
                     btnReports.Visible = true;
                     btnUserManage.Visible = true;
                     break;
@@ -79,6 +80,7 @@ namespace MiniSupermarket.WinForms
                 case "CASHIER":
                     btnPOS.Visible = true;
                     btnCustomer.Visible = true;
+                    btnOrders.Visible = true;
                     btnCategory.Visible = false;
                     btnProduct.Visible = false;
                     btnReports.Visible = false;
@@ -88,6 +90,7 @@ namespace MiniSupermarket.WinForms
                 case "WAREHOUSE":
                     btnPOS.Visible = false;
                     btnCustomer.Visible = false;
+                    btnOrders.Visible = false;
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
                     btnCategory.Visible = true;
@@ -170,6 +173,16 @@ namespace MiniSupermarket.WinForms
                 return;
             }
             OpenChildForm(new FormCustomerManagement(), "QUẢN LÝ KHÁCH HÀNG & TÍCH ĐIỂM", btnCustomer);
+        }
+
+        private void btnOrders_Click(object? sender, EventArgs e)
+        {
+            if (!HasAnyRole("Admin", "Cashier"))
+            {
+                MessageBox.Show("Bạn không có quyền quản lý đơn hàng!", "Từ chối", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                return;
+            }
+            OpenChildForm(new FormOrderManagement(), "QUẢN LÝ ĐƠN HÀNG & CHI TIẾT HÓA ĐƠN", btnOrders);
         }
 
         private void btnReports_Click(object? sender, EventArgs e)

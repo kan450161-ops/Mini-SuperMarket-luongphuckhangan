@@ -19,6 +19,12 @@ namespace MiniSupermarket.WinForms
 
         private async void FormProductManagement_Load(object? sender, EventArgs e)
         {
+            if (!SessionManager.CurrentRole.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                btnDelete.Enabled = false;
+                btnDelete.Text = "Xóa (Chỉ Admin)";
+            }
+
             await LoadCategoriesToComboAsync();
             await LoadProductsAsync();
         }
