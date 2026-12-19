@@ -164,12 +164,39 @@ Mini-SuperMarket-hotensinhvien/
 - `OrderDetails.Quantity` phải lớn hơn 0.
 - `Orders.CustomerId` tham chiếu `Customers`; `OrderDetails` tham chiếu `Orders` và `Products`.
 
+---
 
+## 🖥️ Buổi 4: Kiến trúc Single-Form Shell (`FormMainShell`) & Phân quyền RBAC
 
+### 1. Kiến trúc Single-Form Shell
+- **`FormMainShell`** tổ chức giao diện theo mô hình khung đơn (`1280 x 720`):
+  - `panelSidebar` (Dock Left, Width `230`): Logo `MiniMart POS`, các nút điều hướng nghiệp vụ và nút `Đăng xuất` ở cuối (`panelUserFooter`).
+  - `panelTopHeader` (Dock Top, Height `60`): Hiển thị tiêu đề màn hình đang mở (`lblTitle`) và thông tin nhân viên/vai trò (`lblUserInfo`).
+  - `panelMainContent` (Dock Fill): Vùng nhúng động các Form con (`TopLevel = false`, `FormBorderStyle = None`, `Dock = Fill`) thông qua hàm `OpenChildForm(...)` và làm nổi bật nút đang chọn (`HighlightActiveButton`).
+- **`FormLogin`** sau khi đăng nhập thành công sẽ lưu `JwtToken`, `CurrentUsername`, `CurrentRole` vào `SessionManager` và mở `FormMainShell`.
 
+### 2. Danh sách các Form con động
+- `FormPOS.cs`: Màn hình Bán hàng Quầy POS (quét Barcode, giỏ hàng, tra cứu SĐT khách hàng, tính tiền thừa, thanh toán `F9`).
+- `FormCategoryManagement.cs`: Quản lý Danh mục nhóm hàng (CRUD & Tìm kiếm).
+- `FormProductManagement.cs`: Quản lý Sản phẩm & Kho hàng (tìm theo mã vạch/tên, lọc danh mục, CRUD).
+- `FormCustomerManagement.cs`: Quản lý Khách hàng thân thiết & tích điểm.
+- `FormQuickReport.cs`: Báo cáo Doanh thu nhanh theo ngày (Tổng số hóa đơn, Tổng doanh thu, Mặt hàng bán chạy nhất).
+- `FormUserManagement.cs`: Quản trị Tài khoản & Phân quyền (tạo tài khoản, đặt lại mật khẩu, khóa/mở khóa).
 
+### 3. Bảng phân quyền 3 vai trò (RBAC 2 lớp: Ẩn nút Sidebar + Kiểm tra cấp Action)
 
+| Vai trò (`Role`) | Form khởi chạy mặc định | Các Form được cấp phép mở | Quyền hạn bị ngăn chặn |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `FormCategoryManagement` | `FormPOS`, `FormCategoryManagement`, `FormProductManagement`, `FormCustomerManagement`, `FormQuickReport`, `FormUserManagement` | Toàn quyền hệ thống |
+| **Cashier** | `FormPOS` | `FormPOS`, `FormCustomerManagement` | Quản lý danh mục/sản phẩm kho, Báo cáo doanh thu, Quản lý tài khoản |
+| **Warehouse** | `FormProductManagement` | `FormProductManagement`, `FormCategoryManagement` | Bán hàng POS, Quản lý khách hàng, Báo cáo doanh thu, Quản lý tài khoản |
 
+### 4. API bổ sung cho Buổi 4 (`MiniSupermarket.API`)
+- `GET /api/products/barcode/{barcode}`: Tra cứu nhanh sản phẩm theo mã vạch cho màn hình POS.
+- `GET /api/orders/daily-report?date=yyyy-MM-dd`: Thống kê nhanh số hóa đơn, doanh thu và mặt hàng bán chạy theo ngày (chỉ `Admin`).
+- `UsersController` (`/api/users`, chỉ `Admin`): Lấy danh sách tài khoản, tạo tài khoản mới, đặt lại mật khẩu và khóa/mở khóa tài khoản.
+
+---
 
 👨‍💻 5. Tác giả
 Họ tên sinh viên: [Lương Phúc Khang An]

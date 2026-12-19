@@ -65,6 +65,25 @@ namespace MiniSupermarket.API.Controllers
                 : Ok(product);
         }
 
+        [HttpGet("barcode/{barcode}")]
+        public async Task<IActionResult> GetByBarcode(string barcode)
+        {
+            if (string.IsNullOrWhiteSpace(barcode))
+            {
+                return BadRequest(new { message = "Mã vạch không hợp lệ!" });
+            }
+
+            var normalized = barcode.Trim();
+            var product = await _context.Products
+                .AsNoTracking()
+                .Include(p => p.Category)
+                .FirstOrDefaultAsync(p => p.Barcode == normalized);
+
+            return product == null
+                ? NotFound(new { message = "Không tìm thấy sản phẩm theo mã vạch!" })
+                : Ok(product);
+        }
+
         [HttpGet("search")]
         public async Task<IActionResult> Search([FromQuery] string keyword)
         {

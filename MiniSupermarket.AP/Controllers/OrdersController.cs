@@ -53,6 +53,44 @@ namespace MiniSupermarket.API.Controllers
                 : Ok(order);
         }
 
+        [HttpGet("daily-report")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> GetDailyReport([FromQuery] DateTime? date)
+        {
+            var targetDate = (date ?? DateTime.Today).Date;
+            var nextDate = targetDate.AddDays(1);
+
+            var ordersOnDay = await _context.Orders
+                .AsNoTracking()
+                .Where(o => o.CreatedDate >= targetDate && o.CreatedDate < nextDate)
+                .Include(o => o.OrderDetails!)
+                    .ThenInclude(d => d.Product)
+                .ToListAsync();
+
+            var totalOrders = ordersOnDay.Count;
+            var totalRevenue = ordersOnDay.Sum(o => o.FinalAmount);
+            var bestSeller = ordersOnDay
+                .SelectMany(o => o.OrderDetails ?? Enumerable.Empty<OrderDetail>())
+                .GroupBy(d => d.Product?.ProductName ?? $"SP #{d.ProductId}")
+                .Select(g => new
+                {
+                    ProductName = g.Key,
+                    TotalQuantity = g.Sum(x => x.Quantity)
+                })
+                .OrderByDescending(x => x.TotalQuantity)
+                .FirstOrDefault();
+
+            return Ok(new
+            {
+                date = targetDate.ToString("yyyy-MM-dd"),
+                totalOrders,
+                totalRevenue,
+                bestSeller = bestSeller == null
+                    ? "Chưa có dữ liệu"
+                    : $"{bestSeller.ProductName} ({bestSeller.TotalQuantity})"
+            });
+        }
+
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateOrderDto request)
         {

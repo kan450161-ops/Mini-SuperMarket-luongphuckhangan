@@ -54,12 +54,15 @@ namespace MiniSupermarket.WinForms
 
                     using var doc = JsonDocument.Parse(jsonString);
 
-                    // Trích xuất Token và Role lưu vào SessionManager
+                    // Trích xuất Token, Username và Role lưu vào SessionManager
                     SessionManager.JwtToken =
                         doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
 
                     SessionManager.CurrentRole =
                         doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
+
+                    SessionManager.CurrentUsername = username;
+                    ApiClientService.ApplyAuthHeader();
 
                     MessageBox.Show(
                         $"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}",
@@ -68,11 +71,11 @@ namespace MiniSupermarket.WinForms
                         MessageBoxIcon.Information
                     );
 
-                    // Mở Form quản lý chính
-                    FormCategoryManagement mainForm = new FormCategoryManagement();
+                    // Mở khung Shell điều hướng chính theo phân quyền vai trò
+                    FormMainShell mainShell = new FormMainShell();
 
                     this.Hide();
-                    mainForm.ShowDialog();
+                    mainShell.ShowDialog();
 
                     this.Close();
                 }
