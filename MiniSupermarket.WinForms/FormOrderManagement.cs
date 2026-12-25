@@ -20,25 +20,52 @@ namespace MiniSupermarket.WinForms
 
         private void SetupGrids()
         {
+            UiStyler.StyleDataGridView(dgvOrders);
             dgvOrders.AutoGenerateColumns = false;
             dgvOrders.Columns.Clear();
-            dgvOrders.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "OrderId", HeaderText = "ID", Width = 60 });
-            dgvOrders.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "OrderCode", HeaderText = "Mã Hóa Đơn", Width = 150 });
-            dgvOrders.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "CreatedDate", HeaderText = "Ngày Lập", Width = 140 });
-            dgvOrders.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "CashierUsername", HeaderText = "Thu Ngân", Width = 110 });
-            dgvOrders.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "CustomerName", HeaderText = "Khách Hàng", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
-            dgvOrders.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "TotalItems", HeaderText = "SL SP", Width = 70 });
-            dgvOrders.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "FinalAmount", HeaderText = "Tổng Tiền", Width = 120 });
-            dgvOrders.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "RewardPoints", HeaderText = "Điểm", Width = 70 });
+            dgvOrders.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "OrderId", HeaderText = "ID", Width = 55 });
+            dgvOrders.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "OrderCode", HeaderText = "Mã Hóa Đơn", Width = 145 });
 
+            var colDate = new DataGridViewTextBoxColumn { DataPropertyName = "CreatedDate", HeaderText = "Ngày Lập", Width = 135 };
+            colDate.DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+            dgvOrders.Columns.Add(colDate);
+
+            dgvOrders.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "CashierUsername", HeaderText = "Thu Ngân", Width = 105 });
+            dgvOrders.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "CustomerName", HeaderText = "Khách Hàng", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
+
+            var colItems = new DataGridViewTextBoxColumn { DataPropertyName = "TotalItems", HeaderText = "SL SP", Width = 65 };
+            colItems.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvOrders.Columns.Add(colItems);
+
+            var colAmount = new DataGridViewTextBoxColumn { DataPropertyName = "FinalAmount", HeaderText = "Tổng Tiền", Width = 120 };
+            colAmount.DefaultCellStyle.Format = "N0";
+            colAmount.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvOrders.Columns.Add(colAmount);
+
+            var colPoints = new DataGridViewTextBoxColumn { DataPropertyName = "RewardPoints", HeaderText = "Điểm", Width = 65 };
+            colPoints.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvOrders.Columns.Add(colPoints);
+
+            UiStyler.StyleDataGridView(dgvOrderDetails);
             dgvOrderDetails.AutoGenerateColumns = false;
             dgvOrderDetails.Columns.Clear();
             dgvOrderDetails.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "OrderDetailId", HeaderText = "Mã CT", Width = 70 });
-            dgvOrderDetails.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ProductId", HeaderText = "Mã SP", Width = 80 });
+            dgvOrderDetails.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ProductId", HeaderText = "Mã SP", Width = 75 });
             dgvOrderDetails.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ProductName", HeaderText = "Tên Sản Phẩm", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
-            dgvOrderDetails.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Quantity", HeaderText = "Số Lượng", Width = 90 });
-            dgvOrderDetails.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "UnitPrice", HeaderText = "Đơn Giá", Width = 120 });
-            dgvOrderDetails.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "LineTotal", HeaderText = "Thành Tiền", Width = 130 });
+
+            var colDetailQty = new DataGridViewTextBoxColumn { DataPropertyName = "Quantity", HeaderText = "Số Lượng", Width = 90 };
+            colDetailQty.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvOrderDetails.Columns.Add(colDetailQty);
+
+            var colUnitPrice = new DataGridViewTextBoxColumn { DataPropertyName = "UnitPrice", HeaderText = "Đơn Giá", Width = 120 };
+            colUnitPrice.DefaultCellStyle.Format = "N0";
+            colUnitPrice.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvOrderDetails.Columns.Add(colUnitPrice);
+
+            var colLineTotal = new DataGridViewTextBoxColumn { DataPropertyName = "LineTotal", HeaderText = "Thành Tiền", Width = 130 };
+            colLineTotal.DefaultCellStyle.Format = "N0";
+            colLineTotal.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvOrderDetails.Columns.Add(colLineTotal);
         }
 
         private async void FormOrderManagement_Load(object? sender, EventArgs e)

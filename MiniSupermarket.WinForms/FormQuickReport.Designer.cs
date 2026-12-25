@@ -68,9 +68,29 @@ namespace MiniSupermarket.WinForms
             // panelCards
             panelCards.Dock = DockStyle.Fill;
             panelCards.Padding = new Padding(24);
-            panelCards.Controls.Add(cardOrders);
-            panelCards.Controls.Add(cardRevenue);
-            panelCards.Controls.Add(cardBestSeller);
+            var tableCards = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                Height = 175,
+                ColumnCount = 3,
+                RowCount = 1
+            };
+            tableCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+            tableCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+            tableCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.34F));
+            tableCards.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            cardOrders.Dock = DockStyle.Fill;
+            cardOrders.Margin = new Padding(0, 0, 12, 0);
+            cardRevenue.Dock = DockStyle.Fill;
+            cardRevenue.Margin = new Padding(6, 0, 6, 0);
+            cardBestSeller.Dock = DockStyle.Fill;
+            cardBestSeller.Margin = new Padding(12, 0, 0, 0);
+
+            tableCards.Controls.Add(cardOrders, 0, 0);
+            tableCards.Controls.Add(cardRevenue, 1, 0);
+            tableCards.Controls.Add(cardBestSeller, 2, 0);
+            panelCards.Controls.Add(tableCards);
 
             // cardOrders
             cardOrders.BackColor = Color.FromArgb(13, 110, 253);

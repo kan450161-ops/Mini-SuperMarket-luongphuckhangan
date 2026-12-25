@@ -12,8 +12,21 @@ namespace MiniSupermarket.WinForms
         public FormUserManagement()
         {
             InitializeComponent();
+            SetupUsersGrid();
             cboRole.Items.AddRange(new object[] { "Admin", "Cashier", "Warehouse" });
             cboRole.SelectedIndex = 1;
+        }
+
+        private void SetupUsersGrid()
+        {
+            UiStyler.StyleDataGridView(dgvUsers);
+            dgvUsers.AutoGenerateColumns = false;
+            dgvUsers.Columns.Clear();
+            dgvUsers.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Id", HeaderText = "ID", Width = 60 });
+            dgvUsers.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Username", HeaderText = "Tên Đăng Nhập", Width = 150 });
+            dgvUsers.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "FullName", HeaderText = "Họ Và Tên", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
+            dgvUsers.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Role", HeaderText = "Vai Trò", Width = 110 });
+            dgvUsers.Columns.Add(new DataGridViewCheckBoxColumn { DataPropertyName = "IsActive", HeaderText = "Hoạt Động", Width = 95 });
         }
 
         private async void FormUserManagement_Load(object? sender, EventArgs e)

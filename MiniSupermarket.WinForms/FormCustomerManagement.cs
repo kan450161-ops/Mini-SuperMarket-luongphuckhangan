@@ -42,6 +42,7 @@ namespace MiniSupermarket.WinForms
         public FormCustomerManagement()
         {
             InitializeComponent();
+            UiStyler.StyleDataGridView(dgvCustomers);
         }
 
         // Tự động tải danh sách khách hàng khi mở Form

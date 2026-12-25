@@ -15,6 +15,30 @@ namespace MiniSupermarket.WinForms
         public FormProductManagement()
         {
             InitializeComponent();
+            SetupProductsGrid();
+        }
+
+        private void SetupProductsGrid()
+        {
+            UiStyler.StyleDataGridView(dgvProducts);
+            dgvProducts.AutoGenerateColumns = false;
+            dgvProducts.Columns.Clear();
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn { Name = "ProductId", DataPropertyName = "ProductId", HeaderText = "ID", Width = 55 });
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn { Name = "Barcode", DataPropertyName = "Barcode", HeaderText = "Mã Vạch", Width = 120 });
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn { Name = "ProductName", DataPropertyName = "ProductName", HeaderText = "Tên Sản Phẩm", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
+
+            var colPrice = new DataGridViewTextBoxColumn { Name = "SellingPrice", DataPropertyName = "SellingPrice", HeaderText = "Giá Bán", Width = 105 };
+            colPrice.DefaultCellStyle.Format = "N0";
+            colPrice.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvProducts.Columns.Add(colPrice);
+
+            var colStock = new DataGridViewTextBoxColumn { Name = "StockQuantity", DataPropertyName = "StockQuantity", HeaderText = "Tồn Kho", Width = 80 };
+            colStock.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvProducts.Columns.Add(colStock);
+
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn { Name = "Unit", DataPropertyName = "Unit", HeaderText = "ĐVT", Width = 65 });
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn { Name = "CategoryName", DataPropertyName = "CategoryName", HeaderText = "Danh Mục", Width = 140 });
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn { Name = "CategoryId", DataPropertyName = "CategoryId", Visible = false });
         }
 
         private async void FormProductManagement_Load(object? sender, EventArgs e)
