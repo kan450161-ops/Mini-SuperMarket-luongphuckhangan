@@ -189,7 +189,7 @@ Mini-SuperMarket-hotensinhvien/
 | Vai trò (`Role`) | Form khởi chạy mặc định | Các Form được cấp phép mở | Quyền hạn bị ngăn chặn |
 | :--- | :--- | :--- | :--- |
 | **Admin** | `FormCategoryManagement` | `FormPOS`, `FormCategoryManagement`, `FormProductManagement`, `FormCustomerManagement`, `FormOrderManagement`, `FormQuickReport`, `FormUserManagement` | Toàn quyền hệ thống |
-| **Cashier** | `FormPOS` | `FormPOS`, `FormCustomerManagement`, `FormOrderManagement` | Quản lý danh mục/sản phẩm kho, Báo cáo doanh thu, Quản lý tài khoản |
+| **Cashier** | `FormPOS` | `FormPOS`, `FormProductManagement`, `FormCustomerManagement`, `FormOrderManagement` | Quản lý danh mục, Báo cáo doanh thu, Quản lý tài khoản, Quyền xóa dữ liệu |
 | **Warehouse** | `FormProductManagement` | `FormProductManagement`, `FormCategoryManagement` | Bán hàng POS, Quản lý khách hàng, Quản lý đơn hàng, Báo cáo doanh thu, Quản lý tài khoản |
 
 ### 4. API bổ sung cho Buổi 4 (`MiniSupermarket.API`)

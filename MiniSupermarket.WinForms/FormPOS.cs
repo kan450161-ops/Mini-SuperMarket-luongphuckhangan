@@ -22,13 +22,25 @@ namespace MiniSupermarket.WinForms
 
         private void SetupCartGrid()
         {
+            UiStyler.StyleDataGridView(dgvCart);
             dgvCart.AutoGenerateColumns = false;
             dgvCart.Columns.Clear();
-            dgvCart.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ProductId", HeaderText = "Mã SP", Width = 80 });
+            dgvCart.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ProductId", HeaderText = "Mã SP", Width = 75 });
             dgvCart.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ProductName", HeaderText = "Tên Sản Phẩm", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
-            dgvCart.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "UnitPrice", HeaderText = "Đơn Giá", Width = 110 });
-            dgvCart.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Quantity", HeaderText = "SL", Width = 70 });
-            dgvCart.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "TotalPrice", HeaderText = "Thành Tiền", Width = 120 });
+
+            var colPrice = new DataGridViewTextBoxColumn { DataPropertyName = "UnitPrice", HeaderText = "Đơn Giá", Width = 115 };
+            colPrice.DefaultCellStyle.Format = "N0";
+            colPrice.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvCart.Columns.Add(colPrice);
+
+            var colQty = new DataGridViewTextBoxColumn { DataPropertyName = "Quantity", HeaderText = "SL", Width = 65 };
+            colQty.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvCart.Columns.Add(colQty);
+
+            var colTotal = new DataGridViewTextBoxColumn { DataPropertyName = "TotalPrice", HeaderText = "Thành Tiền", Width = 125 };
+            colTotal.DefaultCellStyle.Format = "N0";
+            colTotal.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvCart.Columns.Add(colTotal);
         }
 
         private void FormPOS_KeyDown(object? sender, KeyEventArgs e)

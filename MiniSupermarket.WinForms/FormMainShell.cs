@@ -57,7 +57,24 @@ namespace MiniSupermarket.WinForms
                     btn.BackColor = Color.FromArgb(24, 30, 48);
                 }
             }
-            activeButton.BackColor = Color.FromArgb(41, 100, 180);
+            activeButton.BackColor = UiStyler.PrimaryGreen;
+        }
+
+        /// <summary>
+        /// Sắp xếp lại vị trí các nút menu đang hiển thị để không có khoảng trống.
+        /// </summary>
+        private void ArrangeSidebarButtons()
+        {
+            Button[] orderedButtons = { btnPOS, btnCategory, btnProduct, btnCustomer, btnOrders, btnReports, btnUserManage };
+            int currentTop = 72;
+            foreach (var btn in orderedButtons)
+            {
+                if (btn.Visible)
+                {
+                    btn.Location = new Point(0, currentTop);
+                    currentTop += 48;
+                }
+            }
         }
 
         /// <summary>
@@ -82,7 +99,7 @@ namespace MiniSupermarket.WinForms
                     btnCustomer.Visible = true;
                     btnOrders.Visible = true;
                     btnCategory.Visible = false;
-                    btnProduct.Visible = false;
+                    btnProduct.Visible = true;
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
                     break;
@@ -100,8 +117,10 @@ namespace MiniSupermarket.WinForms
                 default:
                     MessageBox.Show("Tài khoản chưa được cấp quyền hạn hợp lệ!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     Close();
-                    break;
+                    return;
             }
+
+            ArrangeSidebarButtons();
         }
 
         /// <summary>
@@ -157,7 +176,7 @@ namespace MiniSupermarket.WinForms
 
         private void btnProduct_Click(object? sender, EventArgs e)
         {
-            if (!HasAnyRole("Admin", "Warehouse"))
+            if (!HasAnyRole("Admin", "Warehouse", "Cashier"))
             {
                 MessageBox.Show("Bạn không có quyền quản lý sản phẩm & kho hàng!", "Từ chối", MessageBoxButtons.OK, MessageBoxIcon.Stop);
                 return;

@@ -105,7 +105,7 @@ namespace MiniSupermarket.API.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin,Warehouse")]
+        [Authorize(Roles = "Admin,Cashier,Warehouse")]
         public async Task<IActionResult> Create([FromBody] Product product)
         {
             if (!ModelState.IsValid)
@@ -130,7 +130,7 @@ namespace MiniSupermarket.API.Controllers
         }
 
         [HttpPut("{id}")]
-        [Authorize(Roles = "Admin,Warehouse")]
+        [Authorize(Roles = "Admin,Cashier,Warehouse")]
         public async Task<IActionResult> Update(int id, [FromBody] Product update)
         {
             var product = await _context.Products.FindAsync(id);

@@ -54,13 +54,14 @@ namespace MiniSupermarket.WinForms
             panelSidebar.TabIndex = 0;
 
             // lblLogo
+            lblLogo.BackColor = Color.FromArgb(20, 120, 75);
             lblLogo.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
             lblLogo.ForeColor = Color.White;
             lblLogo.Location = new Point(0, 0);
             lblLogo.Name = "lblLogo";
             lblLogo.Size = new Size(230, 60);
             lblLogo.TabIndex = 0;
-            lblLogo.Text = "🛒 GreenMart POS";
+            lblLogo.Text = "🌿 GreenMart POS";
             lblLogo.TextAlign = ContentAlignment.MiddleCenter;
 
             // btnPOS
@@ -116,6 +117,13 @@ namespace MiniSupermarket.WinForms
 
             // panelTopHeader
             panelTopHeader.BackColor = Color.White;
+            var headerBorder = new Panel
+            {
+                BackColor = Color.FromArgb(229, 231, 235),
+                Dock = DockStyle.Bottom,
+                Height = 1
+            };
+            panelTopHeader.Controls.Add(headerBorder);
             panelTopHeader.Controls.Add(lblUserInfo);
             panelTopHeader.Controls.Add(lblTitle);
             panelTopHeader.Dock = DockStyle.Top;
