@@ -32,5 +32,6 @@ namespace MiniSupermarket.API.Models
         [Column(TypeName = "decimal(18,2)")]
         [Range(0, double.MaxValue)]
         public decimal LineTotal { get; set; }
+
     }
 }
