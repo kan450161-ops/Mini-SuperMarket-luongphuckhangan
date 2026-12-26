@@ -199,6 +199,23 @@ Mini-SuperMarket-hotensinhvien/
 
 ---
 
+## ⚡ Buổi 5: ADO.NET Nâng cao, Stored Procedure & Giao dịch POS Checkout (`SqlTransaction`)
+
+- **Tiết 1 (`Lab05_Tiet1_AdoNet`):** Thực hành `SqlConnection`, `SqlCommand`, `SqlParameter`, `ExecuteScalar()`, `ExecuteNonQuery()` và `ExecuteReader()` trên CSDL `KhangAnGreenMartDb`.
+- **Tiết 2 (`AdoProductController` - `/api/ado-products`):**
+  - `GET /api/ado-products/barcode/{barcode}`: Tra cứu mã vạch siêu tốc bằng `SqlDataReader` (Connected Mode).
+  - `GET /api/ado-products/disconnected-cache`: Nạp dữ liệu đệm bằng `SqlDataAdapter.Fill()` + `DataTable` (Disconnected Mode).
+  - `GET /api/ado-products/filter-stock` & `GET /api/ado-products/count-by-category`: Lọc tồn kho thấp và thống kê theo danh mục.
+- **Tiết 3 (`ReportsController` - `/api/reports` & Stored Procedures):**
+  - Script `MiniSupermarket.AP/Database/Buoi5_Tiet3_StoredProcedures.sql` tạo `sp_GetRevenueByCashier`, `sp_GetRevenueByDateRange` và `sp_GetTop5SellingProducts`.
+  - Thực thi bằng `CommandType.StoredProcedure` + `SqlDataReader` qua `GET /api/reports/revenue-by-cashier`, `revenue-by-date-range` và `top5-products`.
+- **Tiết 4 (`Lab05_Tiet1_AdoNet/Exercises/Bai4_Transaction_Rollback.cs`):** Mô phỏng kiểm chứng cơ chế `BeginTransaction()`, `Commit()` và `Rollback()` khi phát sinh lỗi tồn kho.
+- **Tiết 5 (`CheckoutController` - `/api/checkout`):**
+  - `POST /api/checkout`: Thanh toán POS đa bảng (`Orders` → `OrderDetails` → trừ tồn kho `Products` → cộng điểm `Customers`) bọc kín trong `SqlTransaction` chuẩn ACID, tự động `Rollback()` khi mua vượt tồn kho.
+  - `DELETE /api/checkout/cancel/{orderId}`: Hủy hóa đơn, hoàn trả tồn kho và khấu trừ điểm thưởng an toàn trong `SqlTransaction`.
+
+---
+
 👨‍💻 5. Tác giả
 Họ tên sinh viên: [Lương Phúc Khang An]
 Mã sinh viên: [2124110257]
